@@ -1,7 +1,9 @@
 const { response } = require('../app');
 const userModel = require('../model/user.model');
 const jwt = require('jsonwebtoken');
-const bycrypt = require('bcryptjs');
+const bycrypt = require('bcryptjs')
+
+
 
  async function  registerUser(req,res) {
     const {username, email, password,role="user"} = req.body;
@@ -42,12 +44,44 @@ const bycrypt = require('bcryptjs');
      })
 }
 
-
 async function loginUser (req,res){
    const {username, email, password} = req.body;
+   const user = await userModel.findOne({
+      $or:[
+         {username},
+         {email},
+      ]
+   })
+   if(!user){
+      return res.status(404).json({
+         message:"Invalid credentials"
+      })
+   }
+   const isPasswordValid = await bycrypt.compare(password, user.password)
+   if(!isPasswordValid){
+      return res.status(404).json({
+         message:"Invalid credentials"
+      })
+   }
+   const token = jwt.sign({
+      id:user._id,
+      role:user.role,
+   },process.env.JWT_SECRET)
+
+   res.cookie("token",token)
+   res.status(200).json({
+      message:"user logged in successfully",
+      user:{
+         id:user._id,
+         username:user.username,
+         email:user.email,
+         role:user.role
+      }
+   })
 }
 
 
-module.exports = {
-    registerUser
-}
+
+
+
+module.exports = {registerUser, loginUser}
