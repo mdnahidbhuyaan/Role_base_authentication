@@ -1,8 +1,17 @@
 const express = require("express");
+const musicController = require("../controllers/music.controller");
+const multer = require("multer");
+
+const upload = multer({
+    storage: multer.memoryStorage(),
+})
+
 
 const router = express.Router();
-// const musicController = require("../controllers/music.controller");
 
+
+router.post("/upload", upload.single("music"), musicController.createMusic);
+router.post("/album", musicController.createAlbum);
 
 
 
