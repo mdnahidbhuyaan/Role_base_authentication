@@ -16,6 +16,7 @@ const albumSchema = new mongoose.Schema({
         ref:"user",
         required: true,
         
+        
     }
 })
 
